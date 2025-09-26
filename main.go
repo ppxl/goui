@@ -16,9 +16,9 @@ import (
 )
 
 var (
-	red   = color.RGBA{0xff, 0x00, 0x00, 0xff}
-	green = color.RGBA{0x00, 0xff, 0x1f, 0xff}
-	white = color.RGBA{0xff, 0xff, 0xff, 0xff}
+	white = color.RGBA{0x7f, 0x7f, 0x7f, 0xff}
+	black = color.RGBA{0x3e, 0x3e, 0x3e, 0xff}
+	ugh   = color.RGBA{0xff, 0xff, 0xff, 0xff}
 )
 
 func main() {
@@ -46,6 +46,9 @@ func main() {
 		tex.Upload(image.Point{}, buf, buf.Bounds())
 
 		var sz size.Event
+
+		isInDrawingMode := false
+
 		for {
 			e := w.NextEvent()
 
@@ -62,33 +65,44 @@ func main() {
 				if e.To == lifecycle.StageDead {
 					return
 				}
-
+				log.Print(format, e)
 			case key.Event:
 				if e.Code == key.CodeEscape {
 					return
 				}
-
+				log.Print(format, e)
 			case paint.Event:
-				drawPixel(e, sz, w, buf, tex)
-
+				drawPixel(e, sz, w, buf, tex, isInDrawingMode)
+				log.Print(format, e)
 			case size.Event:
 				sz = e
+				log.Print(format, e)
 			case mouse.Event:
 				if e.Button == mouse.ButtonLeft {
-					fmt.Printf(format, e)
+					switch {
+					case e.Direction == mouse.DirPress:
+						isInDrawingMode = true
+						fmt.Printf("Drawing mode at %0.f/%0.f: on\n", e.X, e.Y)
+					case e.Direction == mouse.DirRelease:
+						isInDrawingMode = false
+						fmt.Printf("Drawing mode at %0.f/%0.f: off\n", e.X, e.Y)
+					default:
+					}
 				}
-
+				if isInDrawingMode {
+					fmt.Printf("Drawing mode at %0.f/%0.f\n", e.X, e.Y)
+				}
 			case error:
-				log.Print(e)
+				log.Print(format, e)
 			}
 		}
 	})
 }
 
-func drawPixel(paintE paint.Event, sizeE size.Event, w screen.Window, buf screen.Buffer, tex screen.Texture) {
+func drawPixel(paintE paint.Event, sizeE size.Event, w screen.Window, buf screen.Buffer, tex screen.Texture, mode bool) {
 	const inset = 0
 
-	w.Fill(sizeE.Bounds(), white, screen.Src)
+	w.Fill(sizeE.Bounds(), ugh, screen.Src)
 	//w.Upload(image.Point{20, 0}, buf, buf.Bounds())
 
 	// By default, draw the entirety of the texture using the Over operator
@@ -96,13 +110,13 @@ func drawPixel(paintE paint.Event, sizeE size.Event, w screen.Window, buf screen
 
 	maxX := sizeE.Bounds().Max.X
 	maxY := sizeE.Bounds().Max.Y
-	log.Printf("=========== %d, %d", maxX, maxY)
+	//log.Printf("=========== %d, %d", maxX, maxY)
 
 	const xSteps = 64
 	const ySteps = 64
 	xStepSize := maxX / xSteps
 	yStepSize := maxY / ySteps
-	log.Printf("=========== %d pixel per step", xSteps)
+	//log.Printf("=========== %d pixel per step", xSteps)
 
 	colCounter := 0
 	for sy := 0; sy < maxY; sy += yStepSize {
@@ -113,9 +127,9 @@ func drawPixel(paintE paint.Event, sizeE size.Event, w screen.Window, buf screen
 			dy := sy
 			dx2 := sx + xStepSize
 			dy2 := sy + yStepSize
-			col := green
+			col := black
 			if colCounter%2 == 0 {
-				col = red
+				col = white
 			}
 			if sy == 0 {
 				//log.Printf("====== rect size ===== %d, %d ", dx2-dx, dy2-dy)
