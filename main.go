@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/color"
 	"log"
+	"math/rand"
 
 	"golang.org/x/exp/shiny/driver"
 	"golang.org/x/exp/shiny/screen"
@@ -16,11 +17,10 @@ import (
 )
 
 var (
-	light = color.RGBA{0x7f, 0x7f, 0x7f, 0xff}
-	dark  = color.RGBA{0x3e, 0x3e, 0x3e, 0xff}
-	white = color.RGBA{0xff, 0xff, 0xff, 0xff}
+	light = color.RGBA{R: 0x7f, G: 0x7f, B: 0x7f, A: 0xff}
+	dark  = color.RGBA{R: 0x3e, G: 0x3e, B: 0x3e, A: 0xff}
 )
-var drawInColors = false
+var drawInColors = true
 
 func main() {
 	driver.Main(func(s screen.Screen) {
@@ -49,6 +49,7 @@ func main() {
 		var sz size.Event
 
 		isInDrawingMode := false
+		currentDrawnPixels := make(map[image.Point]struct{})
 
 		for {
 			e := w.NextEvent()
@@ -80,8 +81,11 @@ func main() {
 				log.Printf(format, e)
 			case mouse.Event:
 				if e.Button == mouse.ButtonRight {
-					// clean up
-					drawCheckers(sz, w)
+					cleanUpImage(sz, w)
+					continue
+				}
+				if e.Button == mouse.ButtonMiddle {
+					checkImageIntoMegaAiMachinery(currentDrawnPixels)
 					continue
 				}
 
@@ -105,6 +109,14 @@ func main() {
 			}
 		}
 	})
+}
+
+func cleanUpImage(sz size.Event, w screen.Window) {
+	drawCheckers(sz, w)
+}
+
+func checkImageIntoMegaAiMachinery(pixels map[image.Point]struct{}) {
+
 }
 
 func drawSingleRect(e mouse.Event, sizeE size.Event, w screen.Window) {
@@ -134,8 +146,8 @@ func drawSingleRect(e mouse.Event, sizeE size.Event, w screen.Window) {
 			rgb := []uint8{255, 255, 255}
 			if drawInColors {
 				for i := 0; i < 3; i++ {
-					//val := rand.Intn(254)
-					//rgb[i] = uint8(val)
+					val := rand.Intn(254)
+					rgb[i] = uint8(val)
 				}
 			}
 			col := color.RGBA{rgb[0], rgb[1], rgb[2], 0xff}
