@@ -73,14 +73,15 @@ func main() {
 				}
 				log.Printf(format, e)
 			case paint.Event:
-				drawPixel(sz, w)
+				drawCheckers(sz, w)
 				log.Printf(format, e)
 			case size.Event:
 				sz = e
 				log.Printf(format, e)
 			case mouse.Event:
 				if e.Button == mouse.ButtonRight {
-
+					// clean up
+					drawCheckers(sz, w)
 					continue
 				}
 
@@ -97,7 +98,7 @@ func main() {
 				}
 				if isInDrawingMode {
 					fmt.Printf("Drawing mode at %0.f/%0.f\n", e.X, e.Y)
-					drawChecker(e, sz, w)
+					drawSingleRect(e, sz, w)
 				}
 			case error:
 				log.Printf(format, e)
@@ -106,7 +107,7 @@ func main() {
 	})
 }
 
-func drawChecker(e mouse.Event, sizeE size.Event, w screen.Window) {
+func drawSingleRect(e mouse.Event, sizeE size.Event, w screen.Window) {
 	maxX := sizeE.Bounds().Max.X
 	maxY := sizeE.Bounds().Max.Y
 
@@ -148,7 +149,7 @@ func drawChecker(e mouse.Event, sizeE size.Event, w screen.Window) {
 	w.Publish()
 }
 
-func drawPixel(sizeE size.Event, w screen.Window) {
+func drawCheckers(sizeE size.Event, w screen.Window) {
 	maxX := sizeE.Bounds().Max.X
 	maxY := sizeE.Bounds().Max.Y
 	//log.Printf("=========== %d, %d", maxX, maxY)
