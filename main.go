@@ -16,9 +16,9 @@ import (
 )
 
 var (
-	white = color.RGBA{0x7f, 0x7f, 0x7f, 0xff}
-	black = color.RGBA{0x3e, 0x3e, 0x3e, 0xff}
-	ugh   = color.RGBA{0xff, 0xff, 0xff, 0xff}
+	light = color.RGBA{0x7f, 0x7f, 0x7f, 0xff}
+	dark  = color.RGBA{0x3e, 0x3e, 0x3e, 0xff}
+	white = color.RGBA{0xff, 0xff, 0xff, 0xff}
 )
 
 func main() {
@@ -65,19 +65,24 @@ func main() {
 				if e.To == lifecycle.StageDead {
 					return
 				}
-				log.Print(format, e)
+				log.Printf(format, e)
 			case key.Event:
 				if e.Code == key.CodeEscape {
 					return
 				}
-				log.Print(format, e)
+				log.Printf(format, e)
 			case paint.Event:
-				drawPixel(e, sz, w, buf, tex, isInDrawingMode)
-				log.Print(format, e)
+				drawPixel(sz, w)
+				log.Printf(format, e)
 			case size.Event:
 				sz = e
-				log.Print(format, e)
+				log.Printf(format, e)
 			case mouse.Event:
+				if e.Button == mouse.ButtonRight {
+
+					continue
+				}
+
 				if e.Button == mouse.ButtonLeft {
 					switch {
 					case e.Direction == mouse.DirPress:
@@ -91,23 +96,53 @@ func main() {
 				}
 				if isInDrawingMode {
 					fmt.Printf("Drawing mode at %0.f/%0.f\n", e.X, e.Y)
+					drawChecker(e, sz, w)
 				}
 			case error:
-				log.Print(format, e)
+				log.Printf(format, e)
 			}
 		}
 	})
 }
 
-func drawPixel(paintE paint.Event, sizeE size.Event, w screen.Window, buf screen.Buffer, tex screen.Texture, mode bool) {
-	const inset = 0
+func drawChecker(e mouse.Event, sizeE size.Event, w screen.Window) {
+	maxX := sizeE.Bounds().Max.X
+	maxY := sizeE.Bounds().Max.Y
 
-	w.Fill(sizeE.Bounds(), ugh, screen.Src)
-	//w.Upload(image.Point{20, 0}, buf, buf.Bounds())
+	const xSteps = 64
+	const ySteps = 64
+	xStepSize := maxX / xSteps
+	yStepSize := maxY / ySteps
 
-	// By default, draw the entirety of the texture using the Over operator
-	//op := screen.Over
+	colCounter := 0
+	for sy := 0; sy < maxY; sy += yStepSize {
+		colCounter++
+		for sx := 0; sx < maxX; sx += xStepSize {
+			colCounter++
+			dx := sx
+			dy := sy
+			dx2 := sx + xStepSize
+			dy2 := sy + yStepSize
+			col := dark
+			if colCounter%2 == 0 {
+				col = light
+			}
+			isInTargetRect := int(e.X) >= dx && int(e.X) <= dx2 && int(e.Y) >= dy && int(e.Y) <= dy2
+			col = white
+			if !isInTargetRect {
+				continue
+			}
 
+			w.Fill(image.Rect(dx, dy, dx2, dy2), col, screen.Over)
+
+			log.Printf("====== %v ===== %d, %d ; %d, %d", col, dx, dy, dx2, dy2)
+		}
+	}
+
+	w.Publish()
+}
+
+func drawPixel(sizeE size.Event, w screen.Window) {
 	maxX := sizeE.Bounds().Max.X
 	maxY := sizeE.Bounds().Max.Y
 	//log.Printf("=========== %d, %d", maxX, maxY)
@@ -127,9 +162,9 @@ func drawPixel(paintE paint.Event, sizeE size.Event, w screen.Window, buf screen
 			dy := sy
 			dx2 := sx + xStepSize
 			dy2 := sy + yStepSize
-			col := black
+			col := dark
 			if colCounter%2 == 0 {
-				col = white
+				col = light
 			}
 			if sy == 0 {
 				//log.Printf("====== rect size ===== %d, %d ", dx2-dx, dy2-dy)
