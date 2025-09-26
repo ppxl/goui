@@ -20,6 +20,7 @@ var (
 	dark  = color.RGBA{0x3e, 0x3e, 0x3e, 0xff}
 	white = color.RGBA{0xff, 0xff, 0xff, 0xff}
 )
+var drawInColors = false
 
 func main() {
 	driver.Main(func(s screen.Screen) {
@@ -123,15 +124,20 @@ func drawChecker(e mouse.Event, sizeE size.Event, w screen.Window) {
 			dy := sy
 			dx2 := sx + xStepSize
 			dy2 := sy + yStepSize
-			col := dark
-			if colCounter%2 == 0 {
-				col = light
-			}
+
 			isInTargetRect := int(e.X) >= dx && int(e.X) <= dx2 && int(e.Y) >= dy && int(e.Y) <= dy2
-			col = white
 			if !isInTargetRect {
 				continue
 			}
+
+			rgb := []uint8{255, 255, 255}
+			if drawInColors {
+				for i := 0; i < 3; i++ {
+					//val := rand.Intn(254)
+					//rgb[i] = uint8(val)
+				}
+			}
+			col := color.RGBA{rgb[0], rgb[1], rgb[2], 0xff}
 
 			w.Fill(image.Rect(dx, dy, dx2, dy2), col, screen.Over)
 
