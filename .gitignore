@@ -1,0 +1,8 @@
+.idea/
+.code/
+*.iml
+out/
+# keep vendor because the sources are experimental and might vanish if deprecated
+# vendor/
+target/
+build/tmp/
