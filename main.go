@@ -20,7 +20,7 @@ var (
 	light = color.RGBA{R: 0x7f, G: 0x7f, B: 0x7f, A: 0xff}
 	dark  = color.RGBA{R: 0x3e, G: 0x3e, B: 0x3e, A: 0xff}
 )
-var drawInColors = true
+var drawInColors = false
 
 func main() {
 	driver.Main(func(s screen.Screen) {
