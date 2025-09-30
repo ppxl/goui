@@ -14,6 +14,8 @@ import (
 	"golang.org/x/mobile/event/mouse"
 	"golang.org/x/mobile/event/paint"
 	"golang.org/x/mobile/event/size"
+
+	"github.com/ppxl/megaaiui/imgmap"
 )
 
 var (
@@ -32,24 +34,11 @@ func main() {
 		}
 		defer w.Release()
 
-		size0 := image.Point{X: 256, Y: 256}
-		buf, err := s.NewBuffer(size0)
-		if err != nil {
-			log.Fatal(err)
-		}
-		defer buf.Release()
-
-		tex, err := s.NewTexture(size0)
-		if err != nil {
-			log.Fatal(err)
-		}
-		defer tex.Release()
-		tex.Upload(image.Point{}, buf, buf.Bounds())
-
 		var sz size.Event
 
 		isInDrawingMode := false
 		currentDrawnPixels := make(map[image.Point]struct{})
+		currentImage := imgmap.NewImg(1024, 768)
 
 		for {
 			e := w.NextEvent()
@@ -74,14 +63,14 @@ func main() {
 				}
 				log.Printf(format, e)
 			case paint.Event:
-				drawCheckers(sz, w)
+				drawCheckersOnUI(sz, w)
 				log.Printf(format, e)
 			case size.Event:
 				sz = e
 				log.Printf(format, e)
 			case mouse.Event:
 				if e.Button == mouse.ButtonRight {
-					cleanUpImage(sz, w)
+					cleanUpImage(sz, w, currentImage)
 					continue
 				}
 				if e.Button == mouse.ButtonMiddle {
@@ -102,7 +91,7 @@ func main() {
 				}
 				if isInDrawingMode {
 					fmt.Printf("Drawing mode at %0.f/%0.f\n", e.X, e.Y)
-					drawSingleRect(e, sz, w)
+					drawSingleRect(e, sz, w, currentImage)
 				}
 			case error:
 				log.Printf(format, e)
@@ -111,15 +100,16 @@ func main() {
 	})
 }
 
-func cleanUpImage(sz size.Event, w screen.Window) {
-	drawCheckers(sz, w)
+func cleanUpImage(sz size.Event, w screen.Window, currImage *imgmap.Image) {
+	currImage = imgmap.NewImg(1024, 768)
+	drawCheckersOnUI(sz, w)
 }
 
 func checkImageIntoMegaAiMachinery(pixels map[image.Point]struct{}) {
 
 }
 
-func drawSingleRect(e mouse.Event, sizeE size.Event, w screen.Window) {
+func drawSingleRect(e mouse.Event, sizeE size.Event, w screen.Window, currentImage *imgmap.Image) {
 	maxX := sizeE.Bounds().Max.X
 	maxY := sizeE.Bounds().Max.Y
 
@@ -129,10 +119,14 @@ func drawSingleRect(e mouse.Event, sizeE size.Event, w screen.Window) {
 	yStepSize := maxY / ySteps
 
 	colCounter := 0
+	imgXCounter := 0
+	imgYCounter := 0
+
 	for sy := 0; sy < maxY; sy += yStepSize {
 		colCounter++
+		imgYCounter = sy / yStepSize
 		for sx := 0; sx < maxX; sx += xStepSize {
-			colCounter++
+			imgXCounter = sx / xStepSize
 			dx := sx
 			dy := sy
 			dx2 := sx + xStepSize
@@ -150,8 +144,11 @@ func drawSingleRect(e mouse.Event, sizeE size.Event, w screen.Window) {
 					rgb[i] = uint8(val)
 				}
 			}
-			col := color.RGBA{rgb[0], rgb[1], rgb[2], 0xff}
-
+			col := color.RGBA{R: rgb[0], G: rgb[1], B: rgb[2], A: 0xff}
+			err := currentImage.Draw(image.Point{X: imgXCounter, Y: imgYCounter}, col)
+			if err != nil {
+				panic(err.Error())
+			}
 			w.Fill(image.Rect(dx, dy, dx2, dy2), col, screen.Over)
 
 			log.Printf("====== %v ===== %d, %d ; %d, %d", col, dx, dy, dx2, dy2)
@@ -161,7 +158,7 @@ func drawSingleRect(e mouse.Event, sizeE size.Event, w screen.Window) {
 	w.Publish()
 }
 
-func drawCheckers(sizeE size.Event, w screen.Window) {
+func drawCheckersOnUI(sizeE size.Event, w screen.Window) {
 	maxX := sizeE.Bounds().Max.X
 	maxY := sizeE.Bounds().Max.Y
 	//log.Printf("=========== %d, %d", maxX, maxY)

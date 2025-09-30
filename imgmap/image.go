@@ -1,11 +1,12 @@
 // Package image contains functionalities to project the visual drawing screen onto a memory image. This image can be
 // used to inspect or transform.
-package image
+package imgmap
 
 import (
 	"fmt"
 	img "image"
 	"image/color"
+	"log"
 )
 
 type Image struct {
@@ -15,7 +16,7 @@ type Image struct {
 }
 
 // New creates a new logic image with the given dimensions.
-func New(stepsX, stepsY int) *Image {
+func NewImg(stepsX, stepsY int) *Image {
 	blackCoords := make(map[img.Point]color.RGBA)
 
 	for stepY := 0; stepY < stepsY; stepY++ {
@@ -84,6 +85,8 @@ func (i *Image) Draw(point img.Point, pointColor color.RGBA) error {
 	if point.Y >= i.dimY {
 		return fmt.Errorf("cannot draw on pixel %s outside image dimension %d;%d", point.String(), i.dimX, i.dimY)
 	}
+
+	log.Printf("drawing %s\n", point.String())
 
 	i.coords[point] = pointColor
 	return nil

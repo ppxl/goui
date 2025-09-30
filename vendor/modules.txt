@@ -32,7 +32,6 @@ golang.org/x/exp/shiny/driver/mtldriver/internal/appkit
 golang.org/x/exp/shiny/driver/mtldriver/internal/coreanim
 golang.org/x/exp/shiny/driver/windriver
 golang.org/x/exp/shiny/driver/x11driver
-golang.org/x/exp/shiny/imageutil
 golang.org/x/exp/shiny/screen
 # golang.org/x/image v0.31.0
 ## explicit; go 1.24.0
